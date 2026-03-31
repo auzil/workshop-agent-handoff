@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent Customer Support Hub — Workshop</title>
+
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=jet-brains-mono@400&f[]=satoshi@400,500,700&display=swap">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (THEME)
+           Dark theme with purple/blue neon accents
+           =========================================== */
+        :root {
+            /* Colors */
+            --bg-primary: #0a0b14;
+            --bg-secondary: #12132a;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-card-hover: rgba(255, 255, 255, 0.07);
+            --text-primary: #e8eaf0;
+            --text-secondary: #7a7f9a;
+            --text-muted: #4a4e6a;
+            --accent-purple: #a855f7;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-pink: #ec4899;
+            --glow-purple: rgba(168, 85, 247, 0.25);
+            --glow-blue: rgba(59, 130, 246, 0.25);
+            --gradient-main: linear-gradient(135deg, #a855f7, #3b82f6);
+            --gradient-warm: linear-gradient(135deg, #ec4899, #a855f7);
+            --gradient-cool: linear-gradient(135deg, #3b82f6, #06b6d4);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+
+            /* Typography */
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'Satoshi', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --title-size: clamp(2rem, 5.5vw, 4.5rem);
+            --h2-size: clamp(1.4rem, 3.5vw, 2.8rem);
+            --h3-size: clamp(1rem, 2vw, 1.5rem);
+            --body-size: clamp(0.8rem, 1.4vw, 1.1rem);
+            --small-size: clamp(0.7rem, 1vw, 0.85rem);
+            --mono-size: clamp(0.65rem, 1.1vw, 0.9rem);
+
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 5vw, 5rem);
+            --content-gap: clamp(0.8rem, 2vw, 2rem);
+            --element-gap: clamp(0.4rem, 1vw, 1rem);
+
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --duration-normal: 0.7s;
+        }
+
+        /* ===========================================
+           BASE STYLES
+           =========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        /* ===========================================
+           SLIDE CONTAINER
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: var(--slide-padding);
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        /* ===========================================
+           BACKGROUND EFFECTS
+           =========================================== */
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(168, 85, 247, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Grid background overlay */
+        .grid-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1 {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+            margin-bottom: var(--content-gap);
+        }
+
+        h3 {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        p, li {
+            font-size: var(--body-size);
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .gradient-text {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-size: var(--mono-size);
+        }
+
+        .label {
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent-purple);
+            margin-bottom: var(--element-gap);
+        }
+
+        /* ===========================================
+           COMPONENTS
+           =========================================== */
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: clamp(0.8rem, 2vw, 1.5rem);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(168, 85, 247, 0.15);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: clamp(0.8rem, 1.5vw, 1.2rem);
+            font-family: var(--font-mono);
+            font-size: var(--mono-size);
+            line-height: 1.6;
+            color: var(--text-secondary);
+            overflow: hidden;
+            white-space: pre;
+        }
+
+        .code-block .keyword { color: var(--accent-purple); }
+        .code-block .function { color: var(--accent-blue); }
+        .code-block .string { color: var(--accent-green); }
+        .code-block .comment { color: var(--text-muted); }
+        .code-block .operator { color: var(--accent-cyan); }
+        .code-block .number { color: var(--accent-orange); }
+
+        /* Tags / Pills */
+        .tag {
+            display: inline-block;
+            padding: 0.2em 0.7em;
+            border-radius: 20px;
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            border: 1px solid;
+        }
+
+        .tag-purple { color: var(--accent-purple); border-color: rgba(168, 85, 247, 0.3); background: rgba(168, 85, 247, 0.08); }
+        .tag-blue { color: var(--accent-blue); border-color: rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.08); }
+        .tag-cyan { color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.3); background: rgba(6, 182, 212, 0.08); }
+        .tag-green { color: var(--accent-green); border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.08); }
+        .tag-orange { color: var(--accent-orange); border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.08); }
+        .tag-pink { color: var(--accent-pink); border-color: rgba(236, 72, 153, 0.3); background: rgba(236, 72, 153, 0.08); }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: var(--element-gap);
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+            gap: var(--element-gap);
+        }
+
+        /* Flow diagrams */
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.3rem, 1vw, 0.8rem);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .flow-node {
+            padding: 0.4em 0.9em;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: var(--body-size);
+        }
+
+        /* Bullet list */
+        .bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.8vh, 0.7rem);
+        }
+
+        .bullet-list li {
+            padding-left: 1.5em;
+            position: relative;
+        }
+
+        .bullet-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent-purple);
+        }
+
+        /* Section number */
+        .section-num {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 10vw, 9rem);
+            font-weight: 700;
+            position: absolute;
+            right: var(--slide-padding);
+            bottom: var(--slide-padding);
+            line-height: 1;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(59, 130, 246, 0.05));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            pointer-events: none;
+        }
+
+        /* Divider line */
+        .divider {
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-main);
+            border-radius: 2px;
+            margin: var(--element-gap) 0;
+        }
+
+        /* Icon circles */
+        .icon-circle {
+            width: clamp(2rem, 4vw, 3rem);
+            height: clamp(2rem, 4vw, 3rem);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.9rem, 2vw, 1.3rem);
+            flex-shrink: 0;
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal-scale {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .reveal:nth-child(1), .reveal-scale:nth-child(1) { transition-delay: 0.05s; }
+        .reveal:nth-child(2), .reveal-scale:nth-child(2) { transition-delay: 0.12s; }
+        .reveal:nth-child(3), .reveal-scale:nth-child(3) { transition-delay: 0.19s; }
+        .reveal:nth-child(4), .reveal-scale:nth-child(4) { transition-delay: 0.26s; }
+        .reveal:nth-child(5), .reveal-scale:nth-child(5) { transition-delay: 0.33s; }
+        .reveal:nth-child(6), .reveal-scale:nth-child(6) { transition-delay: 0.40s; }
+        .reveal:nth-child(7), .reveal-scale:nth-child(7) { transition-delay: 0.47s; }
+
+        /* Glow pulse animation for title */
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 30px rgba(168, 85, 247, 0.15); }
+            50% { text-shadow: 0 0 60px rgba(168, 85, 247, 0.3), 0 0 100px rgba(59, 130, 246, 0.15); }
+        }
+
+        .glow-text {
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        /* Floating orb animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        /* Connection line animation */
+        @keyframes dashMove {
+            to { stroke-dashoffset: -20; }
+        }
+
+        /* ===========================================
+           NAVIGATION
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--gradient-main);
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+
+        .nav-dots {
+            position: fixed;
+            right: clamp(0.8rem, 2vw, 1.5rem);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--accent-purple);
+            box-shadow: 0 0 10px var(--glow-purple);
+            transform: scale(1.3);
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: clamp(0.8rem, 2vw, 1.5rem);
+            right: clamp(0.8rem, 2vw, 1.5rem);
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            z-index: 1000;
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: clamp(0.8rem, 2vw, 1.5rem);
+            left: clamp(0.8rem, 2vw, 1.5rem);
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            z-index: 1000;
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           SLIDE-SPECIFIC STYLES
+           =========================================== */
+
+        /* Title slide */
+        .title-slide {
+            text-align: center;
+            align-items: center;
+        }
+
+        .title-slide .slide-content {
+            align-items: center;
+            gap: var(--content-gap);
+        }
+
+        .title-slide h1 {
+            max-width: 900px;
+        }
+
+        .title-subtitle {
+            font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        .title-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: var(--element-gap);
+        }
+
+        /* Agent cards */
+        .agent-card {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.8vw, 0.6rem);
+        }
+
+        .agent-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .agent-card .tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        /* Architecture flow */
+        .arch-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(0.5rem, 1.5vh, 1.2rem);
+        }
+
+        .arch-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.3rem, 1vw, 0.8rem);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .arch-box {
+            padding: 0.5em 1em;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid;
+        }
+
+        .arch-connector {
+            color: var(--text-muted);
+            font-size: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        /* Step indicators */
+        .step {
+            display: flex;
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+            align-items: flex-start;
+        }
+
+        .step-num {
+            width: clamp(1.5rem, 3vw, 2rem);
+            height: clamp(1.5rem, 3vw, 2rem);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            font-weight: 700;
+            flex-shrink: 0;
+            border: 1.5px solid;
+        }
+
+        .step-content h3 {
+            margin-bottom: 0.2em;
+        }
+
+        .step-content p {
+            font-size: var(--small-size);
+        }
+
+        /* File tree */
+        .file-tree {
+            font-family: var(--font-mono);
+            font-size: var(--mono-size);
+            line-height: 1.8;
+            color: var(--text-secondary);
+            white-space: pre;
+        }
+
+        .file-tree .dir { color: var(--accent-blue); }
+        .file-tree .file { color: var(--text-secondary); }
+        .file-tree .highlight { color: var(--accent-purple); font-weight: 500; }
+        .file-tree .comment { color: var(--text-muted); }
+
+        /* Demo conversation */
+        .demo-msg {
+            padding: 0.5em 0.9em;
+            border-radius: 10px;
+            font-size: var(--small-size);
+            max-width: 85%;
+        }
+
+        .demo-user {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            align-self: flex-end;
+            color: var(--accent-blue);
+        }
+
+        .demo-agent {
+            background: rgba(168, 85, 247, 0.08);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            align-self: flex-start;
+        }
+
+        .demo-system {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            align-self: center;
+            font-family: var(--font-mono);
+            color: var(--accent-orange);
+            font-size: clamp(0.6rem, 0.9vw, 0.75rem);
+        }
+
+        .demo-conversation {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.6vh, 0.5rem);
+        }
+
+        .demo-label {
+            font-family: var(--font-mono);
+            font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: -0.1em;
+        }
+
+        /* Two column layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--content-gap);
+            align-items: start;
+        }
+
+        /* Handoff state machine */
+        .state-machine {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.4rem, 1vh, 0.8rem);
+            align-items: center;
+        }
+
+        .state-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.4rem, 1vw, 0.8rem);
+        }
+
+        .state-box {
+            padding: 0.4em 0.8em;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            text-align: center;
+            min-width: 120px;
+        }
+
+        /* ===========================================
+           RESPONSIVE BREAKPOINTS
+           =========================================== */
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(1rem, 3vw, 2.5rem);
+                --content-gap: clamp(0.5rem, 1.5vw, 1.2rem);
+                --title-size: clamp(1.5rem, 5vw, 3rem);
+                --h2-size: clamp(1.2rem, 3vw, 2rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.8rem, 2.5vw, 1.5rem);
+                --content-gap: clamp(0.3rem, 1vw, 0.8rem);
+                --title-size: clamp(1.2rem, 4.5vw, 2.2rem);
+                --h2-size: clamp(1rem, 2.5vw, 1.5rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+
+            .nav-dots, .keyboard-hint {
+                display: none;
+            }
+        }
+
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2vw, 1rem);
+                --title-size: clamp(1rem, 3.5vw, 1.5rem);
+                --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+                --body-size: clamp(0.65rem, 1vw, 0.85rem);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .title-meta {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            :root {
+                --title-size: clamp(1.5rem, 8vw, 2.5rem);
+            }
+
+            .section-num {
+                display: none;
+            }
+        }
+
+        /* ===========================================
+           REDUCED MOTION
+           =========================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+
+            .floating-orb {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Navigation dots -->
+    <nav class="nav-dots" id="navDots"></nav>
+
+    <!-- Slide counter -->
+    <div class="slide-counter" id="slideCounter"></div>
+
+    <!-- Keyboard hint -->
+    <div class="keyboard-hint">← → Space</div>
+
+
+    <!-- ===========================================
+         SLIDE 1 — TITLE
+         =========================================== -->
+    <section class="slide title-slide grid-bg" id="slide-1">
+        <!-- Floating orbs -->
+        <div class="floating-orb" style="width:300px;height:300px;background:rgba(168,85,247,0.08);top:-50px;left:-50px;"></div>
+        <div class="floating-orb" style="width:250px;height:250px;background:rgba(59,130,246,0.06);bottom:-30px;right:-30px;animation-delay:-3s;"></div>
+
+        <div class="slide-content">
+            <p class="label reveal">Workshop</p>
+            <h1 class="reveal glow-text">Multi-Agent<br>Customer Support Hub</h1>
+            <div class="divider reveal"></div>
+            <p class="title-subtitle reveal">Build an agentic LLM application with <strong style="color:var(--text-primary)">tool-calling-based handoff</strong> — no frameworks, pure API calls</p>
+            <div class="title-meta reveal">
+                <span class="tag tag-purple">Node.js</span>
+                <span class="tag tag-blue">Gemini 2.0 Flash</span>
+                <span class="tag tag-cyan">ES Modules</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 2 — WHAT WE'RE BUILDING
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-2">
+        <div class="slide-content">
+            <p class="label reveal">Overview</p>
+            <h2 class="reveal">What We're Building</h2>
+            <p class="reveal" style="max-width:700px;margin-bottom:var(--content-gap);">A customer support system where an <strong style="color:var(--accent-purple)">Orchestrator</strong> routes user messages to specialized <strong style="color:var(--accent-blue)">Agents</strong> via tool-calling-based handoff.</p>
+
+            <div class="grid-3 reveal">
+                <div class="card">
+                    <div class="icon-circle" style="background:rgba(168,85,247,0.12);color:var(--accent-purple);">🎯</div>
+                    <h3 style="margin-top:0.5em;">Orchestrator</h3>
+                    <p style="font-size:var(--small-size);">Routes intent to the right specialist. Never answers questions directly.</p>
+                </div>
+                <div class="card">
+                    <div class="icon-circle" style="background:rgba(59,130,246,0.12);color:var(--accent-blue);">🤖</div>
+                    <h3 style="margin-top:0.5em;">Agents</h3>
+                    <p style="font-size:var(--small-size);">3 domain specialists with their own tools. Handle multi-turn conversations.</p>
+                </div>
+                <div class="card">
+                    <div class="icon-circle" style="background:rgba(6,182,212,0.12);color:var(--accent-cyan);">🔄</div>
+                    <h3 style="margin-top:0.5em;">Handoff</h3>
+                    <p style="font-size:var(--small-size);">Tool-call mechanism transfers context between agents seamlessly.</p>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">01</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 3 — KEY ARCHITECTURE PRINCIPLE
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-3">
+        <div class="slide-content">
+            <p class="label reveal">Architecture</p>
+            <h2 class="reveal">True Agent Handoff</h2>
+            <p class="reveal" style="margin-bottom:var(--content-gap);max-width:650px;">The Orchestrator does <strong style="color:var(--accent-pink);">NOT</strong> mediate between user and agent. When handoff happens, the agent talks to the user <strong style="color:var(--text-primary)">directly</strong>.</p>
+
+            <div class="arch-flow reveal">
+                <div class="arch-row">
+                    <div class="arch-box" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);color:var(--accent-blue);">User</div>
+                    <span class="arch-connector">→</span>
+                    <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                    <span class="arch-connector">→</span>
+                    <div class="arch-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--accent-orange);">transferToOrderAgent</div>
+                </div>
+                <div class="arch-row">
+                    <div class="arch-box" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);color:var(--accent-blue);">User</div>
+                    <span class="arch-connector">↔</span>
+                    <div class="arch-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--accent-green);">Order Agent</div>
+                    <span style="font-size:var(--small-size);color:var(--text-muted);font-family:var(--font-mono);">direct — multi-turn</span>
+                </div>
+                <div class="arch-row">
+                    <div class="arch-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--accent-green);">Order Agent</div>
+                    <span class="arch-connector">→</span>
+                    <div class="arch-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--accent-orange);">transferToOrchestrator</div>
+                    <span class="arch-connector">→</span>
+                    <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                </div>
+                <div class="arch-row">
+                    <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                    <span class="arch-connector">→</span>
+                    <div class="arch-box" style="background:rgba(236,72,153,0.1);border-color:rgba(236,72,153,0.3);color:var(--accent-pink);">Billing Agent</div>
+                    <span style="font-size:var(--small-size);color:var(--text-muted);font-family:var(--font-mono);">with context summary</span>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">02</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 4 — TECH STACK
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-4">
+        <div class="slide-content">
+            <p class="label reveal">Stack</p>
+            <h2 class="reveal">Tech Stack</h2>
+
+            <div class="grid-2 reveal" style="max-width:800px;">
+                <div class="card">
+                    <span class="tag tag-green" style="margin-bottom:0.6em;display:inline-block;">Runtime</span>
+                    <h3>Node.js</h3>
+                    <p style="font-size:var(--small-size);">ES Modules, async/await, no TypeScript. Pure JavaScript.</p>
+                </div>
+                <div class="card">
+                    <span class="tag tag-blue" style="margin-bottom:0.6em;display:inline-block;">LLM</span>
+                    <h3>Gemini 2.0 Flash</h3>
+                    <p style="font-size:var(--small-size);">Via <code class="mono" style="color:var(--accent-cyan);">@google/generative-ai</code> SDK. Fast, tool-calling capable.</p>
+                </div>
+                <div class="card">
+                    <span class="tag tag-purple" style="margin-bottom:0.6em;display:inline-block;">Philosophy</span>
+                    <h3>No Frameworks</h3>
+                    <p style="font-size:var(--small-size);">No LangChain, no LlamaIndex. Pure API calls — understand the primitives.</p>
+                </div>
+                <div class="card">
+                    <span class="tag tag-orange" style="margin-bottom:0.6em;display:inline-block;">Pattern</span>
+                    <h3>Tool Calling</h3>
+                    <p style="font-size:var(--small-size);">Agents use function declarations. Handoffs are tool calls intercepted by the main loop.</p>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">03</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 5 — PROJECT STRUCTURE
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-5">
+        <div class="slide-content">
+            <p class="label reveal">Structure</p>
+            <h2 class="reveal">Project Layout</h2>
+
+            <div class="two-col reveal">
+                <div class="code-block file-tree">
+<span class="dir">src/</span>
+├── <span class="highlight">index.js</span>          <span class="comment">← entry point, readline loop</span>
+├── <span class="file">config.js</span>         <span class="comment">← Gemini client init</span>
+├── <span class="highlight">orchestrator.js</span>  <span class="comment">← routing + transfer tools</span>
+├── <span class="dir">agents/</span>
+│   ├── <span class="file">orderAgent.js</span>
+│   ├── <span class="file">billingAgent.js</span>
+│   └── <span class="file">technicalAgent.js</span>
+├── <span class="dir">tools/</span>
+│   ├── <span class="file">orderTools.js</span>
+│   ├── <span class="file">billingTools.js</span>
+│   └── <span class="file">technicalTools.js</span>
+├── <span class="highlight">mockData.js</span>      <span class="comment">← all mock data</span>
+└── <span class="file">logger.js</span>         <span class="comment">← colored console output</span>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:var(--element-gap);">
+                    <div class="card">
+                        <h3 style="color:var(--accent-purple);">One file per agent</h3>
+                        <p style="font-size:var(--small-size);">System prompt + tools + run function</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="color:var(--accent-blue);">Tools separate from agents</h3>
+                        <p style="font-size:var(--small-size);">Plain functions returning JSON-serializable objects</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="color:var(--accent-green);">Centralized mock data</h3>
+                        <p style="font-size:var(--small-size);">All agents import from the same source</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">04</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 6 — THE THREE AGENTS
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-6">
+        <div class="slide-content">
+            <p class="label reveal">Agents</p>
+            <h2 class="reveal">Three Specialized Agents</h2>
+
+            <div class="grid-3 reveal">
+                <div class="card agent-card">
+                    <div class="icon-circle" style="background:rgba(16,185,129,0.12);color:var(--accent-green);">📦</div>
+                    <h3 style="color:var(--accent-green);">Order Agent</h3>
+                    <p style="font-size:var(--small-size);margin-bottom:0.4em;">Tracking, cancellation, address changes</p>
+                    <div class="tools">
+                        <span class="tag tag-green">getOrderDetails</span>
+                        <span class="tag tag-green">cancelOrder</span>
+                        <span class="tag tag-green">updateShippingAddress</span>
+                    </div>
+                </div>
+
+                <div class="card agent-card">
+                    <div class="icon-circle" style="background:rgba(59,130,246,0.12);color:var(--accent-blue);">💳</div>
+                    <h3 style="color:var(--accent-blue);">Billing Agent</h3>
+                    <p style="font-size:var(--small-size);margin-bottom:0.4em;">Payments, refunds, subscriptions</p>
+                    <div class="tools">
+                        <span class="tag tag-blue">getPaymentHistory</span>
+                        <span class="tag tag-blue">processRefund</span>
+                        <span class="tag tag-blue">getSubscriptionInfo</span>
+                        <span class="tag tag-blue">cancelSubscription</span>
+                    </div>
+                </div>
+
+                <div class="card agent-card">
+                    <div class="icon-circle" style="background:rgba(236,72,153,0.12);color:var(--accent-pink);">🔧</div>
+                    <h3 style="color:var(--accent-pink);">Technical Agent</h3>
+                    <p style="font-size:var(--small-size);margin-bottom:0.4em;">Diagnostics, service status, tickets</p>
+                    <div class="tools">
+                        <span class="tag tag-pink">checkServiceStatus</span>
+                        <span class="tag tag-pink">resetPassword</span>
+                        <span class="tag tag-pink">createSupportTicket</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="reveal" style="margin-top:var(--content-gap);font-size:var(--small-size);color:var(--text-muted);text-align:center;">
+                Each agent has clear scope boundaries enforced in its system prompt + a <code class="mono" style="color:var(--accent-orange);">transferToOrchestrator</code> tool to hand back.
+            </p>
+        </div>
+        <span class="section-num">05</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 7 — GEMINI TOOL CALLING PATTERN
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-7">
+        <div class="slide-content">
+            <p class="label reveal">Pattern</p>
+            <h2 class="reveal">Gemini Tool Calling Loop</h2>
+
+            <div class="two-col reveal">
+                <div style="display:flex;flex-direction:column;gap:var(--element-gap);">
+                    <div class="step">
+                        <div class="step-num" style="color:var(--accent-purple);border-color:rgba(168,85,247,0.4);">1</div>
+                        <div class="step-content">
+                            <h3>Send message</h3>
+                            <p>Pass user text to chat with tool declarations</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num" style="color:var(--accent-blue);border-color:rgba(59,130,246,0.4);">2</div>
+                        <div class="step-content">
+                            <h3>Check for functionCall</h3>
+                            <p>Inspect response parts for tool invocations</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num" style="color:var(--accent-cyan);border-color:rgba(6,182,212,0.4);">3</div>
+                        <div class="step-content">
+                            <h3>Execute locally</h3>
+                            <p>Run the matched function with extracted args</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num" style="color:var(--accent-green);border-color:rgba(16,185,129,0.4);">4</div>
+                        <div class="step-content">
+                            <h3>Send functionResponse</h3>
+                            <p>Return result to model, repeat until text</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-block">
+<span class="keyword">const</span> result <span class="operator">=</span> <span class="keyword">await</span> chat.<span class="function">sendMessage</span>(msg);
+<span class="keyword">const</span> part <span class="operator">=</span> result.response
+  .candidates[<span class="number">0</span>].content.parts[<span class="number">0</span>];
+
+<span class="keyword">if</span> (part.functionCall) {
+  <span class="keyword">const</span> toolResult <span class="operator">=</span> <span class="function">executeTool</span>(
+    part.functionCall
+  );
+
+  <span class="keyword">const</span> result2 <span class="operator">=</span> <span class="keyword">await</span> chat.<span class="function">sendMessage</span>([{
+    <span class="function">functionResponse</span>: {
+      name: part.functionCall.name,
+      response: toolResult
+    }
+  }]);
+}
+                </div>
+            </div>
+        </div>
+        <span class="section-num">06</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 8 — HANDOFF MECHANISM
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-8">
+        <div class="slide-content">
+            <p class="label reveal">Handoff</p>
+            <h2 class="reveal">Handoff Mechanism</h2>
+
+            <div class="two-col reveal">
+                <div>
+                    <h3 style="color:var(--accent-purple);margin-bottom:var(--element-gap);">Orchestrator → Agent</h3>
+                    <div style="display:flex;flex-direction:column;gap:clamp(0.3rem,0.6vh,0.5rem);">
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">1. Orchestrator calls <code class="mono" style="color:var(--accent-orange);">transferToOrderAgent</code></p>
+                        </div>
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">2. Extracts <code class="mono" style="color:var(--accent-cyan);">reason</code> + <code class="mono" style="color:var(--accent-cyan);">conversationSummary</code></p>
+                        </div>
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">3. Sets <code class="mono" style="color:var(--accent-green);">activeAgent = "order"</code></p>
+                        </div>
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">4. Creates new agent chat session with summary as context</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="color:var(--accent-green);margin-bottom:var(--element-gap);">Agent → Orchestrator</h3>
+                    <div style="display:flex;flex-direction:column;gap:clamp(0.3rem,0.6vh,0.5rem);">
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">1. Agent calls <code class="mono" style="color:var(--accent-orange);">transferToOrchestrator</code></p>
+                        </div>
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">2. Extracts <code class="mono" style="color:var(--accent-cyan);">reason</code> + <code class="mono" style="color:var(--accent-cyan);">summary</code></p>
+                        </div>
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">3. Sets <code class="mono" style="color:var(--accent-green);">activeAgent = "orchestrator"</code></p>
+                        </div>
+                        <div class="card" style="padding:0.6em 1em;">
+                            <p style="font-size:var(--small-size);">4. Orchestrator re-routes with agent's summary</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reveal" style="text-align:center;margin-top:var(--content-gap);">
+                <p style="font-size:var(--small-size);color:var(--text-muted);">Key: Agent sessions are <strong style="color:var(--accent-pink)">stateless between handoffs</strong> — all context flows via <code class="mono" style="color:var(--accent-cyan);">conversationSummary</code></p>
+            </div>
+        </div>
+        <span class="section-num">07</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 9 — MOCK DATA
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-9">
+        <div class="slide-content">
+            <p class="label reveal">Data</p>
+            <h2 class="reveal">Mock Data — mockData.js</h2>
+            <p class="reveal" style="margin-bottom:var(--content-gap);font-size:var(--small-size);color:var(--text-muted);">Customer: <strong style="color:var(--text-primary)">Alex Johnson</strong> (CUST-001) — Pro subscriber since March 2023</p>
+
+            <div class="grid-2 reveal" style="max-width:900px;">
+                <div class="card">
+                    <h3 style="color:var(--accent-green);">📦 4 Orders</h3>
+                    <ul class="bullet-list" style="margin-top:0.4em;">
+                        <li><code class="mono" style="color:var(--accent-cyan);">ORD-001</code> shipped — headphones + cables</li>
+                        <li><code class="mono" style="color:var(--accent-cyan);">ORD-002</code> processing — keyboard</li>
+                        <li><code class="mono" style="color:var(--accent-cyan);">ORD-003</code> delivered — 4K monitor</li>
+                        <li><code class="mono" style="color:var(--accent-cyan);">ORD-004</code> cancelled — gaming mouse</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:var(--accent-blue);">💳 6 Payments</h3>
+                    <ul class="bullet-list" style="margin-top:0.4em;">
+                        <li>4 order transactions + 2 subscription charges</li>
+                        <li>ORD-004 already refunded</li>
+                        <li>Pro Plan: $9.99/month, active</li>
+                        <li>Next billing: April 1</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:var(--accent-pink);">🔧 5 Services</h3>
+                    <ul class="bullet-list" style="margin-top:0.4em;">
+                        <li>API Gateway: <strong style="color:var(--accent-orange);">degraded</strong></li>
+                        <li>File upload incident active</li>
+                        <li>Other services operational</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:var(--accent-purple);">⭐ Subscription</h3>
+                    <ul class="bullet-list" style="margin-top:0.4em;">
+                        <li>Pro Plan — priority support</li>
+                        <li>Extended warranty, free express</li>
+                        <li>Early product access</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">08</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 10 — LIVE DEMO FLOW
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-10">
+        <div class="slide-content">
+            <p class="label reveal">Demo</p>
+            <h2 class="reveal">Live Demo — Agent Handoff</h2>
+
+            <div class="demo-conversation reveal" style="max-width:700px;margin:0 auto;">
+                <span class="demo-label" style="color:var(--accent-blue);">User</span>
+                <div class="demo-msg demo-user">Hi, where is my order ORD-001?</div>
+
+                <div class="demo-msg demo-system">⚡ Orchestrator → transferToOrderAgent</div>
+
+                <span class="demo-label" style="color:var(--accent-green);">Order Agent</span>
+                <div class="demo-msg demo-agent" style="color:var(--accent-green);">Your order ORD-001 is shipped via FedEx. Tracking: TRK-7891234, estimated delivery March 27.</div>
+
+                <span class="demo-label" style="color:var(--accent-blue);">User</span>
+                <div class="demo-msg demo-user">I want a refund for ORD-003</div>
+
+                <div class="demo-msg demo-system">⚡ Order Agent → transferToOrchestrator → transferToBillingAgent</div>
+
+                <span class="demo-label" style="color:var(--accent-blue);">Billing Agent</span>
+                <div class="demo-msg demo-agent" style="color:var(--accent-blue);">I can process a refund for ORD-003 ($449.98). Refund REF-2024-001 initiated — 3-5 business days.</div>
+
+                <div class="demo-msg demo-system" style="margin-top:0.3em;border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">💡 Context flowed automatically — Billing Agent didn't re-ask for order details</div>
+            </div>
+        </div>
+        <span class="section-num">09</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 11 — CONSOLE OUTPUT
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-11">
+        <div class="slide-content">
+            <p class="label reveal">Visibility</p>
+            <h2 class="reveal">Colored Console Logging</h2>
+            <p class="reveal" style="margin-bottom:var(--content-gap);max-width:600px;">Every decision is visible. This is a demo tool — logging is a feature, not noise.</p>
+
+            <div class="code-block reveal" style="max-width:700px;line-height:1.7;">
+<span style="color:#e8eaf0;">▶ User:</span> Where is my order ORD-001?
+<span style="color:#fbbf24;">🤔 Orchestrator thinking...</span>
+<span style="color:#f472b6;">🔄 HANDOFF → Order Agent</span>
+<span style="color:#f472b6;">   Reason: Customer wants order tracking</span>
+<span style="color:#22d3ee;">🔧 Tool call: getOrderDetails("ORD-001")</span>
+<span style="color:#6b7280;">   Result: { status: "shipped", tracking: "TRK-789..." }</span>
+<span style="color:#4ade80;">💬 Order Agent: Your order is shipped via FedEx...</span>
+            </div>
+
+            <div class="reveal" style="display:flex;gap:var(--content-gap);margin-top:var(--content-gap);flex-wrap:wrap;">
+                <span style="font-size:var(--small-size);"><span style="color:#e8eaf0;">⬜</span> User input</span>
+                <span style="font-size:var(--small-size);"><span style="color:#fbbf24;">🟡</span> Orchestrator</span>
+                <span style="font-size:var(--small-size);"><span style="color:#f472b6;">🩷</span> Handoffs</span>
+                <span style="font-size:var(--small-size);"><span style="color:#22d3ee;">🔵</span> Tool calls</span>
+                <span style="font-size:var(--small-size);"><span style="color:#6b7280;">⚪</span> Results</span>
+                <span style="font-size:var(--small-size);"><span style="color:#4ade80;">🟢</span> Agent response</span>
+            </div>
+        </div>
+        <span class="section-num">10</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 12 — KEY DESIGN DECISIONS
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-12">
+        <div class="slide-content">
+            <p class="label reveal">Decisions</p>
+            <h2 class="reveal">Key Design Decisions</h2>
+
+            <div class="grid-2 reveal" style="max-width:900px;">
+                <div class="card">
+                    <h3>No classes</h3>
+                    <p style="font-size:var(--small-size);">Plain functions and objects. Agents are <code class="mono" style="color:var(--accent-cyan);">async function runAgent()</code>, not class instances.</p>
+                </div>
+                <div class="card">
+                    <h3>No frameworks</h3>
+                    <p style="font-size:var(--small-size);">Raw Gemini SDK. Understand the primitives before reaching for abstractions.</p>
+                </div>
+                <div class="card">
+                    <h3>System prompts drive behavior</h3>
+                    <p style="font-size:var(--small-size);">Agent scope limits, routing rules, and handoff triggers — all defined in prompts, not code.</p>
+                </div>
+                <div class="card">
+                    <h3>Stateless agents</h3>
+                    <p style="font-size:var(--small-size);">New chat session per handoff. Context via <code class="mono" style="color:var(--accent-cyan);">conversationSummary</code>, not persisted sessions.</p>
+                </div>
+                <div class="card">
+                    <h3>No error swallowing</h3>
+                    <p style="font-size:var(--small-size);">If Gemini fails, log and rethrow. Fail loud, fix fast.</p>
+                </div>
+                <div class="card">
+                    <h3>Centralized mock data</h3>
+                    <p style="font-size:var(--small-size);">One file, all agents import. Consistent state across the entire system.</p>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">11</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 13 — HANDOFF METHODOLOGIES (INTRO)
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-13">
+        <div class="slide-content">
+            <p class="label reveal">Theory</p>
+            <h2 class="reveal">Two Approaches to Agent Handoff</h2>
+            <p class="reveal" style="max-width:680px;margin-bottom:var(--content-gap);">When building multi-agent systems, there are two fundamentally different philosophies for how agents transfer control. Each has distinct tradeoffs.</p>
+
+            <div class="two-col reveal" style="max-width:900px;">
+                <div class="card" style="border-color:rgba(168,85,247,0.35);background:rgba(168,85,247,0.06);">
+                    <div class="icon-circle" style="background:rgba(168,85,247,0.15);color:var(--accent-purple);">⚡</div>
+                    <h3 style="color:var(--accent-purple);margin-top:0.5em;">Pure Handoff</h3>
+                    <p style="font-size:var(--small-size);">Orchestrator completely steps aside. The receiving agent <strong style="color:var(--text-primary)">owns the conversation</strong> — direct multi-turn interaction with the user until it decides to transfer back.</p>
+                    <p style="font-size:var(--small-size);margin-top:0.5em;color:var(--text-muted);">Used in: this workshop, OpenAI Swarm, Anthropic agent handoff pattern</p>
+                </div>
+                <div class="card" style="border-color:rgba(59,130,246,0.35);background:rgba(59,130,246,0.06);">
+                    <div class="icon-circle" style="background:rgba(59,130,246,0.15);color:var(--accent-blue);">🔧</div>
+                    <h3 style="color:var(--accent-blue);margin-top:0.5em;">Tool Call Approach</h3>
+                    <p style="font-size:var(--small-size);">Orchestrator stays in control. Agents are <strong style="color:var(--text-primary)">called as tools</strong> — single-turn execution, results flow back to the orchestrator which synthesizes and responds.</p>
+                    <p style="font-size:var(--small-size);margin-top:0.5em;color:var(--text-muted);">Used in: LangGraph, CrewAI, most enterprise agent frameworks</p>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">12</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 14 — PURE HANDOFF APPROACH
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-14">
+        <div class="slide-content">
+            <p class="label reveal" style="color:var(--accent-purple);">Approach 1</p>
+            <h2 class="reveal" style="background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Pure Handoff</h2>
+
+            <div class="two-col reveal" style="max-width:960px;">
+                <!-- Flow diagram -->
+                <div>
+                    <p style="font-size:var(--small-size);color:var(--text-muted);margin-bottom:0.6em;font-family:var(--font-mono);">// message flow</p>
+                    <div class="arch-flow" style="gap:clamp(0.3rem,0.7vh,0.7rem);">
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);color:var(--accent-blue);">User</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                        </div>
+                        <div class="arch-row" style="padding-left:2em;">
+                            <span style="font-size:var(--small-size);color:var(--text-muted);font-family:var(--font-mono);">decides: order question</span>
+                        </div>
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--accent-orange);">transferToOrderAgent()</div>
+                        </div>
+                        <div class="arch-row" style="padding-left:2em;">
+                            <span style="font-size:var(--small-size);color:var(--accent-pink);font-family:var(--font-mono);">← orchestrator exits loop</span>
+                        </div>
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);color:var(--accent-blue);">User</div>
+                            <span class="arch-connector">↔</span>
+                            <div class="arch-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--accent-green);">Order Agent</div>
+                            <span style="font-size:var(--small-size);color:var(--accent-green);font-family:var(--font-mono);">n turns</span>
+                        </div>
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--accent-green);">Order Agent</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--accent-orange);">transferToOrchestrator()</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Properties -->
+                <div style="display:flex;flex-direction:column;gap:var(--element-gap);">
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(16,185,129,0.3);">
+                        <p style="font-size:var(--small-size);color:var(--accent-green);">✓ Direct user↔agent relationship — lowest latency</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(16,185,129,0.3);">
+                        <p style="font-size:var(--small-size);color:var(--accent-green);">✓ Agent holds full conversation context naturally</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(16,185,129,0.3);">
+                        <p style="font-size:var(--small-size);color:var(--accent-green);">✓ Multi-turn depth — agent can clarify, follow-up, confirm</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(236,72,153,0.25);">
+                        <p style="font-size:var(--small-size);color:var(--accent-pink);">✗ Harder to audit — orchestrator blind while agent is active</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(236,72,153,0.25);">
+                        <p style="font-size:var(--small-size);color:var(--accent-pink);">✗ Agent must know when to transfer back — prompt-dependent</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">13</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 15 — TOOL CALL APPROACH
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-15">
+        <div class="slide-content">
+            <p class="label reveal" style="color:var(--accent-blue);">Approach 2</p>
+            <h2 class="reveal" style="background:var(--gradient-cool);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Tool Call Approach</h2>
+
+            <div class="two-col reveal" style="max-width:960px;">
+                <!-- Flow diagram -->
+                <div>
+                    <p style="font-size:var(--small-size);color:var(--text-muted);margin-bottom:0.6em;font-family:var(--font-mono);">// message flow</p>
+                    <div class="arch-flow" style="gap:clamp(0.3rem,0.7vh,0.7rem);">
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);color:var(--accent-blue);">User</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                        </div>
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--accent-green);">callOrderAgent(q)</div>
+                        </div>
+                        <div class="arch-row" style="padding-left:2em;">
+                            <span style="font-size:var(--small-size);color:var(--text-muted);font-family:var(--font-mono);">single-turn execution</span>
+                        </div>
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:var(--accent-green);">Order Agent</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">result: {…}</div>
+                        </div>
+                        <div class="arch-row">
+                            <div class="arch-box" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:var(--accent-purple);">Orchestrator</div>
+                            <span class="arch-connector">→</span>
+                            <div class="arch-box" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);color:var(--accent-blue);">User</div>
+                            <span style="font-size:var(--small-size);color:var(--text-muted);font-family:var(--font-mono);">synthesized</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Properties -->
+                <div style="display:flex;flex-direction:column;gap:var(--element-gap);">
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(16,185,129,0.3);">
+                        <p style="font-size:var(--small-size);color:var(--accent-green);">✓ Full observability — orchestrator sees everything</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(16,185,129,0.3);">
+                        <p style="font-size:var(--small-size);color:var(--accent-green);">✓ Easy to log, retry, and inject guardrails at every step</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(16,185,129,0.3);">
+                        <p style="font-size:var(--small-size);color:var(--accent-green);">✓ Agents are stateless functions — simple to test in isolation</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(236,72,153,0.25);">
+                        <p style="font-size:var(--small-size);color:var(--accent-pink);">✗ Extra LLM hop per turn — higher latency and token cost</p>
+                    </div>
+                    <div class="card" style="padding:0.6em 1em;border-color:rgba(236,72,153,0.25);">
+                        <p style="font-size:var(--small-size);color:var(--accent-pink);">✗ Context must be explicitly passed — orchestrator owns memory</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <span class="section-num">14</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 16 — COMPARISON
+         =========================================== -->
+    <section class="slide grid-bg" id="slide-16">
+        <div class="slide-content">
+            <p class="label reveal">Comparison</p>
+            <h2 class="reveal">Pure Handoff vs Tool Call</h2>
+
+            <div class="reveal" style="max-width:900px;overflow:hidden;border:1px solid var(--border-subtle);border-radius:12px;margin-top:var(--content-gap);">
+                <!-- Header row -->
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;background:rgba(255,255,255,0.04);border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding:0.6em 1em;font-size:var(--small-size);color:var(--text-muted);font-family:var(--font-mono);">Dimension</div>
+                    <div style="padding:0.6em 1em;font-size:var(--small-size);color:var(--accent-purple);font-family:var(--font-display);font-weight:600;border-left:1px solid var(--border-subtle);">Pure Handoff</div>
+                    <div style="padding:0.6em 1em;font-size:var(--small-size);color:var(--accent-blue);font-family:var(--font-display);font-weight:600;border-left:1px solid var(--border-subtle);">Tool Call</div>
+                </div>
+                <!-- Rows -->
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-secondary);">Conversation ownership</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);border-left:1px solid var(--border-subtle);">Agent owns directly</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);border-left:1px solid var(--border-subtle);">Orchestrator owns</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--border-subtle);background:rgba(255,255,255,0.02);">
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-secondary);">Turns per interaction</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--accent-green);border-left:1px solid var(--border-subtle);">Multi-turn</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);border-left:1px solid var(--border-subtle);">Single-turn</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-secondary);">Latency</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--accent-green);border-left:1px solid var(--border-subtle);">Lower (direct)</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--accent-orange);border-left:1px solid var(--border-subtle);">Higher (+1 LLM hop)</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--border-subtle);background:rgba(255,255,255,0.02);">
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-secondary);">Observability</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--accent-orange);border-left:1px solid var(--border-subtle);">Limited (blind handoff)</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--accent-green);border-left:1px solid var(--border-subtle);">Full (orchestrator sees all)</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-secondary);">Context management</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);border-left:1px solid var(--border-subtle);">Agent-held (natural)</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);border-left:1px solid var(--border-subtle);">Orchestrator-passed</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;">
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-secondary);">Best for</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-muted);font-style:italic;border-left:1px solid var(--border-subtle);">Deep specialist flows</div>
+                    <div style="padding:0.55em 1em;font-size:var(--small-size);color:var(--text-muted);font-style:italic;border-left:1px solid var(--border-subtle);">Auditable pipelines</div>
+                </div>
+            </div>
+
+            <p class="reveal" style="margin-top:var(--content-gap);font-size:var(--small-size);color:var(--text-muted);text-align:center;">
+                This workshop implements <strong style="color:var(--accent-purple)">Pure Handoff</strong> — the agent owns the conversation until it explicitly transfers back.
+            </p>
+        </div>
+        <span class="section-num">15</span>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 17 — SUMMARY & NEXT STEPS
+         =========================================== -->
+    <section class="slide title-slide grid-bg" id="slide-17">
+        <div class="floating-orb" style="width:350px;height:350px;background:rgba(59,130,246,0.08);top:-80px;right:-80px;animation-delay:-2s;"></div>
+        <div class="floating-orb" style="width:200px;height:200px;background:rgba(168,85,247,0.06);bottom:-40px;left:10%;animation-delay:-5s;"></div>
+
+        <div class="slide-content">
+            <p class="label reveal">Wrap Up</p>
+            <h2 class="reveal" style="font-size:var(--h2-size);">What You've Learned</h2>
+            <div class="divider reveal" style="margin:0 auto;"></div>
+
+            <ul class="bullet-list reveal" style="max-width:600px;margin:0 auto;text-align:left;">
+                <li>How <strong style="color:var(--text-primary)">orchestrators</strong> route intent via LLM-based tool calling</li>
+                <li>How <strong style="color:var(--text-primary)">agents</strong> operate independently with scoped tools</li>
+                <li>How <strong style="color:var(--text-primary)">handoff</strong> transfers context seamlessly between agents</li>
+                <li>How to build it all with <strong style="color:var(--text-primary)">pure API calls</strong> — no frameworks</li>
+            </ul>
+
+            <div class="reveal" style="margin-top:var(--content-gap);display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center;">
+                <span class="tag tag-purple">Orchestrator</span>
+                <span class="tag tag-green">Order Agent</span>
+                <span class="tag tag-blue">Billing Agent</span>
+                <span class="tag tag-pink">Technical Agent</span>
+                <span class="tag tag-orange">Tool Calling</span>
+                <span class="tag tag-cyan">Handoff</span>
+            </div>
+
+            <p class="reveal" style="margin-top:var(--content-gap);font-size:var(--h3-size);color:var(--text-primary);font-family:var(--font-display);font-weight:600;">
+                Let's build it. <span class="gradient-text">→</span>
+            </p>
+        </div>
+    </section>
+
+
+    <!-- ===========================================
+       JAVASCRIPT: Slide navigation & animations
+       =========================================== -->
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.totalSlides = this.slides.length;
+                this.isTransitioning = false;
+
+                this.createNavDots();
+                this.updateCounter();
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+
+                // Mark first slide as visible
+                this.slides[0].classList.add('visible');
+            }
+
+            /* ----- Navigation Dots ----- */
+            createNavDots() {
+                const nav = document.getElementById('navDots');
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+                    dot.addEventListener('click', () => this.goToSlide(i));
+                    nav.appendChild(dot);
+                });
+                this.dots = nav.querySelectorAll('.nav-dot');
+            }
+
+            /* ----- Slide Counter ----- */
+            updateCounter() {
+                document.getElementById('slideCounter').textContent =
+                    `${this.currentSlide + 1} / ${this.totalSlides}`;
+            }
+
+            /* ----- Progress Bar ----- */
+            updateProgress() {
+                const progress = ((this.currentSlide + 1) / this.totalSlides) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+            }
+
+            /* ----- Go to Slide ----- */
+            goToSlide(index) {
+                if (index < 0 || index >= this.totalSlides || this.isTransitioning) return;
+                this.isTransitioning = true;
+
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                this.currentSlide = index;
+
+                // Update UI
+                this.dots.forEach((d, i) => d.classList.toggle('active', i === index));
+                this.updateCounter();
+                this.updateProgress();
+
+                setTimeout(() => { this.isTransitioning = false; }, 600);
+            }
+
+            next() { this.goToSlide(this.currentSlide + 1); }
+            prev() { this.goToSlide(this.currentSlide - 1); }
+
+            /* ----- Intersection Observer (scroll-triggered visibility) ----- */
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+
+                            // Sync current slide index
+                            const index = Array.from(this.slides).indexOf(entry.target);
+                            if (index !== -1) {
+                                this.currentSlide = index;
+                                this.dots.forEach((d, i) => d.classList.toggle('active', i === index));
+                                this.updateCounter();
+                                this.updateProgress();
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            /* ----- Keyboard Navigation ----- */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    switch (e.key) {
+                        case 'ArrowRight':
+                        case 'ArrowDown':
+                        case ' ':
+                            e.preventDefault();
+                            this.next();
+                            break;
+                        case 'ArrowLeft':
+                        case 'ArrowUp':
+                            e.preventDefault();
+                            this.prev();
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            this.goToSlide(0);
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            this.goToSlide(this.totalSlides - 1);
+                            break;
+                    }
+                });
+            }
+
+            /* ----- Touch / Swipe Navigation ----- */
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    const diff = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 50) {
+                        diff > 0 ? this.next() : this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            /* ----- Mouse Wheel Navigation ----- */
+            setupWheelNav() {
+                let wheelTimeout;
+                document.addEventListener('wheel', (e) => {
+                    clearTimeout(wheelTimeout);
+                    wheelTimeout = setTimeout(() => {
+                        if (e.deltaY > 30) this.next();
+                        else if (e.deltaY < -30) this.prev();
+                    }, 50);
+                }, { passive: true });
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidePresentation();
+        });
+    </script>
+</body>
+</html>
